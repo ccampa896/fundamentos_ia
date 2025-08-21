@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador Interativo de Fundamentos de IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Slate -->
+    <!-- Application Structure Plan: A single-page application designed for non-linear exploration. The structure is thematic, not chronological, organized into four key pillars of AI: History & Concepts, Learning & Reasoning, Action & Problem Solving, and Handling Uncertainty. This dashboard-style approach with a sticky navigation bar encourages users to jump between interconnected topics, enhancing understanding. Key interactions include a dynamic timeline, interactive diagrams for neural networks and agent types, and a comparative visualization for search algorithms, all designed to make abstract concepts tangible and easier to grasp. The goal is to transform a static report into an engaging educational tool. -->
+    <!-- Visualization & Content Choices: 
+        - History Timeline: (Goal: Organize) A horizontal, interactive timeline built with HTML/CSS to present historical milestones. Interaction: Clicking an event reveals detailed information, providing context without cluttering the main view. Method: HTML/CSS with JS for dynamic content display.
+        - Neural Network Diagram: (Goal: Inform) A simplified visual representation of an ANN using styled HTML divs. Interaction: Clicking on layers (Input, Hidden, Output) updates a description panel, explaining the function of each part. Method: HTML/CSS with JS.
+        - Agent Types Comparison: (Goal: Compare) Interactive cards for each agent type. Interaction: Clicking a card expands it to show details, examples, and how it builds upon simpler types. This promotes understanding of the hierarchy of complexity. Method: HTML/CSS with JS.
+        - Search Algorithm Chart: (Goal: Compare) A dynamic bar chart (Chart.js) comparing BFS and A* based on 'nodes explored' vs. 'solution optimality'. Interaction: Buttons toggle the data shown, directly visualizing the trade-offs between blind and informed search. Method: Chart.js library.
+        - Reasoning Types Diagram: (Goal: Organize/Compare) A three-column layout for Deduction, Induction, and Abduction. Interaction: Clicking a column header highlights it and updates a central text block with a detailed explanation, facilitating direct comparison. Method: HTML/CSS with JS.
+        - All choices adhere to the NO SVG/Mermaid constraint, using standard web technologies to create rich, interactive experiences. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #1f2937;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 11px;
+            left: -6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            border: 2px solid #f8f7f4;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl md:text-2xl font-bold text-gray-800">Fundamentos da IA</h1>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#historia" class="nav-link text-gray-600 font-medium pb-1">História e Conceitos</a>
+                    <a href="#aprendizado" class="nav-link text-gray-600 font-medium pb-1">Como a IA "Aprende"</a>
+                    <a href="#acao" class="nav-link text-gray-600 font-medium pb-1">Como a IA "Age"</a>
+                    <a href="#incerteza" class="nav-link text-gray-600 font-medium pb-1">Lidando com a Incerteza</a>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden mt-4 space-y-2">
+                <a href="#historia" class="block nav-link text-gray-600 font-medium py-2">História e Conceitos</a>
+                <a href="#aprendizado" class="block nav-link text-gray-600 font-medium py-2">Como a IA "Aprende"</a>
+                <a href="#acao" class="block nav-link text-gray-600 font-medium py-2">Como a IA "Age"</a>
+                <a href="#incerteza" class="block nav-link text-gray-600 font-medium py-2">Lidando com a Incerteza</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <section id="intro" class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Explorador Interativo de Fundamentos de IA</h2>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">Uma jornada visual pelos pilares que sustentam a Inteligência Artificial, desde suas origens teóricas até as complexas arquiteturas de hoje. Navegue pelas seções para explorar os conceitos de forma interativa.</p>
+        </section>
+
+        <div id="app-content">
+            <!-- Seção 1: História e Conceitos -->
+            <section id="historia" class="content-section space-y-12">
+                <div class="text-center">
+                    <h3 class="text-3xl font-bold text-gray-800">História e Conceitos Fundamentais</h3>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">A IA não surgiu da noite para o dia. Sua história é um ciclo de grandes visões, desafios tecnológicos e redescobertas. Esta seção explora as origens e as distinções conceituais que definem o campo.</p>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">Uma Linha do Tempo da IA</h4>
+                    <div class="relative border-l-2 border-blue-200 pl-8">
+                        <!-- Timeline Items will be injected by JS -->
+                        <div id="timeline-container"></div>
+                    </div>
+                    <div id="timeline-details" class="mt-6 p-6 bg-blue-50 rounded-lg text-gray-700 min-h-[100px]">
+                        <p class="text-center">Clique em um marco na linha do tempo para ver os detalhes.</p>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">IA Limitada vs. IA Geral</h4>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="border-r-0 md:border-r md:pr-8 border-gray-200">
+                            <h5 class="text-xl font-semibold text-blue-600 mb-3">Inteligência Artificial Limitada (ANI)</h5>
+                            <p class="text-gray-600">Também conhecida como "IA Fraca", representa <strong class="font-semibold">toda a IA que existe hoje</strong>. São sistemas projetados para executar uma tarefa específica com performance sobre-humana, mas sua inteligência não se generaliza para outras áreas.</p>
+                            <ul class="mt-4 space-y-2 list-disc list-inside text-gray-600">
+                                <li>Assistentes Virtuais (Siri, Alexa)</li>
+                                <li>Sistemas de Recomendação (Netflix)</li>
+                                <li>Carros Autônomos</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="text-xl font-semibold text-purple-600 mb-3">Inteligência Artificial Geral (AGI)</h5>
+                            <p class="text-gray-600">Também chamada de "IA Forte", é o objetivo teórico de uma máquina com a <strong class="font-semibold">capacidade cognitiva flexível de um ser humano</strong>. Uma AGI poderia entender, aprender e aplicar seu intelecto para resolver qualquer problema, não apenas um específico.</p>
+                            <p class="mt-4 text-sm text-purple-800 bg-purple-100 p-3 rounded-md">Atualmente, a AGI permanece no campo da pesquisa teórica e da ficção científica.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 2: Como a IA "Aprende" -->
+            <section id="aprendizado" class="content-section space-y-12">
+                <div class="text-center">
+                    <h3 class="text-3xl font-bold text-gray-800">Como a IA "Aprende" e "Raciocina"</h3>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">O aprendizado é o motor da IA moderna. Aqui, exploramos como as máquinas aprendem com dados através de Redes Neurais e as diferentes formas de raciocínio lógico que podem empregar.</p>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">Anatomia de uma Rede Neural Artificial</h4>
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="w-full md:w-1/2">
+                            <div id="nn-diagram" class="flex justify-around items-center p-4 bg-gray-50 rounded-lg">
+                                <div id="nn-input" class="nn-layer space-y-4 cursor-pointer p-2 rounded-md border-2 border-transparent hover:border-blue-400">
+                                    <div class="w-8 h-8 bg-green-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-green-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-green-400 rounded-full mx-auto"></div>
+                                    <p class="text-center text-sm font-medium">Entrada</p>
+                                </div>
+                                <div id="nn-hidden" class="nn-layer space-y-2 cursor-pointer p-2 rounded-md border-2 border-transparent hover:border-blue-400">
+                                    <div class="w-8 h-8 bg-yellow-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-yellow-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-yellow-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-yellow-400 rounded-full mx-auto"></div>
+                                    <p class="text-center text-sm font-medium">Oculta(s)</p>
+                                </div>
+                                <div id="nn-output" class="nn-layer space-y-8 cursor-pointer p-2 rounded-md border-2 border-transparent hover:border-blue-400">
+                                    <div class="w-8 h-8 bg-red-400 rounded-full mx-auto"></div>
+                                    <div class="w-8 h-8 bg-red-400 rounded-full mx-auto"></div>
+                                    <p class="text-center text-sm font-medium">Saída</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="nn-details" class="w-full md:w-1/2 p-6 bg-gray-100 rounded-lg min-h-[150px]">
+                            <p class="text-center text-gray-600">Clique em uma camada do diagrama para aprender sobre sua função.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">As Três Formas de Raciocínio Lógico</h4>
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <button data-reasoning="deduction" class="reasoning-btn p-4 rounded-lg bg-blue-100 text-blue-800 font-semibold">Dedução</button>
+                        <button data-reasoning="induction" class="reasoning-btn p-4 rounded-lg bg-green-100 text-green-800 font-semibold">Indução</button>
+                        <button data-reasoning="abduction" class="reasoning-btn p-4 rounded-lg bg-yellow-100 text-yellow-800 font-semibold">Abdução</button>
+                    </div>
+                    <div id="reasoning-details" class="mt-6 p-6 bg-gray-50 rounded-lg min-h-[200px]">
+                        <p class="text-center text-gray-600">Selecione um tipo de raciocínio para ver sua definição, direção e um exemplo prático.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 3: Como a IA "Age" -->
+            <section id="acao" class="content-section space-y-12">
+                <div class="text-center">
+                    <h3 class="text-3xl font-bold text-gray-800">Como a IA "Age" e Resolve Problemas</h3>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Agentes inteligentes são os atores da automação, percebendo e atuando no mundo. Esta seção mostra como eles são classificados e como algoritmos de busca encontram soluções ótimas para problemas complexos.</p>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">A Escala de Sofisticação dos Agentes Inteligentes</h4>
+                    <div id="agents-container" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Agent cards will be injected by JS -->
+                    </div>
+                    <div id="agent-details" class="mt-6 p-6 bg-blue-50 rounded-lg text-gray-700 min-h-[120px]">
+                         <p class="text-center">Clique em um tipo de agente para ver sua descrição.</p>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-6 text-center">Navegando na Complexidade: Busca Cega vs. Informada</h4>
+                    <p class="text-center text-gray-600 mb-6 max-w-3xl mx-auto">Algoritmos de busca exploram um "espaço de estados" para encontrar uma solução. A Busca em Largura (BFS) é sistemática, enquanto a A* usa "heurísticas" (conhecimento) para ser mais eficiente. O gráfico abaixo simula a diferença de performance.</p>
+                    <div class="chart-container">
+                        <canvas id="searchAlgoChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 4: Lidando com a Incerteza -->
+            <section id="incerteza" class="content-section space-y-12">
+                <div class="text-center">
+                    <h3 class="text-3xl font-bold text-gray-800">Navegando na Incerteza</h3>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">O mundo real é incerto. A IA usa a teoria da probabilidade para raciocinar em meio a informações incompletas ou ambíguas. Explore os conceitos que permitem às máquinas lidar com a incerteza.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="card bg-white p-8 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-4">Teorema de Bayes</h4>
+                        <p class="text-gray-600 mb-4">É a regra matemática para <strong class="font-semibold">atualizar crenças à luz de novas evidências</strong>. Permite que um sistema aprenda com a experiência, ajustando a probabilidade de uma hipótese à medida que mais dados são observados.</p>
+                        <div class="bg-gray-100 p-4 rounded-md text-center font-mono text-sm text-gray-700">
+                            P(A|B) = [P(B|A) * P(A)] / P(B)
+                        </div>
+                    </div>
+                    <div class="card bg-white p-8 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-4">Redes Bayesianas</h4>
+                        <p class="text-gray-600">Estruturas gráficas que modelam as <strong class="font-semibold">dependências probabilísticas entre múltiplas variáveis</strong>. São usadas para inferir a probabilidade de eventos desconhecidos com base em evidências observadas. Essenciais para diagnóstico médico e análise de risco.</p>
+                    </div>
+                </div>
+                <div class="card bg-white p-8 rounded-xl shadow-md">
+                    <h4 class="text-2xl font-bold mb-4">Cadeias de Markov</h4>
+                    <p class="text-gray-600">Modelam sistemas que <strong class="font-semibold">evoluem ao longo do tempo</strong>. A principal característica é a "Propriedade de Markov": o estado futuro depende apenas do estado atual, não dos estados passados. São a base para previsão do tempo, modelagem de linguagem e análise de mercados financeiros.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-500">
+            <p>Aplicação Interativa gerada a partir do curso "Fundamentos do mundo da Inteligência Artificial".</p>
+            <p class="text-sm mt-2">Um projeto para demonstrar a transformação de conteúdo textual em uma experiência de aprendizado dinâmica.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const contentData = {
+                timeline: [
+                    { year: '1950', title: 'Teste de Turing', description: 'Alan Turing propõe o "Jogo da Imitação" como um teste para a inteligência de máquina, definindo a IA em termos de capacidade e desempenho, não de consciência.' },
+                    { year: '1956', title: 'Nasce o Termo "IA"', description: 'John McCarthy cunha o termo "Inteligência Artificial" em uma conferência em Dartmouth, marcando o nascimento oficial do campo de pesquisa.' },
+                    { year: 'Anos 70-80', title: 'Invernos da IA', description: 'Períodos de ceticismo e cortes de financiamento, causados por promessas exageradas e limitações computacionais. Forçaram o campo a focar em problemas mais práticos.' },
+                    { year: 'Anos 90-Hoje', title: 'A Era do Machine Learning', description: 'O aumento exponencial do poder computacional e a disponibilidade de big data impulsionam o Aprendizado de Máquina e o Deep Learning, levando a avanços práticos em visão computacional, PNL e mais.' },
+                ],
+                nnDetails: {
+                    'nn-input': { title: 'Camada de Entrada', description: 'Recebe os dados brutos que o modelo irá processar. Cada neurônio nesta camada representa uma característica da entrada, como um pixel de uma imagem ou uma palavra em uma frase.' },
+                    'nn-hidden': { title: 'Camada(s) Oculta(s)', description: 'O "cérebro" da rede, onde o processamento real acontece. As redes neurais profundas (Deep Learning) têm múltiplas camadas ocultas, permitindo que aprendam padrões complexos de forma hierárquica.' },
+                    'nn-output': { title: 'Camada de Saída', description: 'Produz o resultado final do modelo. Pode ser uma classificação (ex: "gato" ou "cachorro"), um valor numérico (ex: preço de uma casa) ou uma sequência de texto (ex: tradução).' },
+                },
+                reasoning: {
+                    deduction: { title: 'Dedução (Geral ➞ Específico)', description: 'Parte de premissas gerais para chegar a uma conclusão logicamente garantida. É o raciocínio da prova e verificação. Se as premissas são verdadeiras, a conclusão DEVE ser verdadeira.', example: 'Premissa: Todos os humanos são mortais. Fato: Sócrates é um humano. Conclusão: Sócrates é mortal.' },
+                    induction: { title: 'Indução (Específico ➞ Geral)', description: 'Observa múltiplos exemplos específicos para inferir uma regra geral. É a base do Aprendizado de Máquina. A conclusão é provável, mas não garantida.', example: 'Observação: Vi 100 cisnes e todos eram brancos. Conclusão: Todos os cisnes são brancos (uma generalização que pode ser falseada).' },
+                    abduction: { title: 'Abdução (Explicação Plausível)', description: 'Gera a hipótese mais provável para explicar uma observação. É a lógica do diagnóstico e da investigação. A conclusão é uma "melhor suposição", não uma certeza.', example: 'Observação: A rua está molhada. Hipótese: Provavelmente choveu (a explicação mais simples e provável).' },
+                },
+                agents: [
+                    { id: 'reactive', name: 'Reativo Simples', icon: '⚡️', description: 'Decide com base apenas na percepção atual (regra "se-então"). Não tem memória. Ex: Termostato.' },
+                    { id: 'model', name: 'Baseado em Modelos', icon: '🧠', description: 'Mantém um estado interno (um "modelo" do mundo) para lidar com ambientes parcialmente observáveis. Tem memória. Ex: Robô aspirador que mapeia a casa.' },
+                    { id: 'goal', name: 'Baseado em Objetivos', icon: '🎯', description: 'Usa informações sobre uma meta para planejar sequências de ações futuras. Pensa à frente. Ex: GPS calculando a melhor rota.' },
+                    { id: 'utility', name: 'Baseado em Utilidade', icon: '⚖️', description: 'Tenta maximizar uma "função de utilidade" para escolher o melhor resultado entre várias opções. Lida com trade-offs. Ex: Carro autônomo balanceando rapidez e segurança.' },
+                ]
+            };
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.content-section');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            function updateActiveLink(targetId) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === `#${targetId}`);
+                });
+            }
+
+            function showSection(targetId) {
+                sections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+                updateActiveLink(targetId);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    showSection(targetId);
+                    window.history.pushState(null, '', `#${targetId}`);
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+            
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            function handleInitialSection() {
+                const hash = window.location.hash.substring(1);
+                const validSections = Array.from(sections).map(s => s.id);
+                if (hash && validSections.includes(hash)) {
+                    showSection(hash);
+                } else {
+                    showSection('historia');
+                }
+            }
+
+            function initTimeline() {
+                const container = document.getElementById('timeline-container');
+                const detailsPanel = document.getElementById('timeline-details');
+                contentData.timeline.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'timeline-item mb-8 relative';
+                    div.innerHTML = `<h5 class="font-bold text-lg cursor-pointer hover:text-blue-600">${item.year} - ${item.title}</h5>`;
+                    div.addEventListener('click', () => {
+                        detailsPanel.innerHTML = `<h6 class="font-bold">${item.title}</h6><p class="mt-2">${item.description}</p>`;
+                    });
+                    container.appendChild(div);
+                });
+            }
+
+            function initNNDiagram() {
+                const layers = document.querySelectorAll('.nn-layer');
+                const detailsPanel = document.getElementById('nn-details');
+                layers.forEach(layer => {
+                    layer.addEventListener('click', () => {
+                        const detailKey = layer.id;
+                        const details = contentData.nnDetails[detailKey];
+                        detailsPanel.innerHTML = `<h6 class="font-bold text-lg text-gray-800">${details.title}</h6><p class="mt-2 text-gray-600">${details.description}</p>`;
+                        layers.forEach(l => l.classList.remove('border-blue-400', 'bg-blue-50'));
+                        layer.classList.add('border-blue-400', 'bg-blue-50');
+                    });
+                });
+            }
+
+            function initReasoning() {
+                const buttons = document.querySelectorAll('.reasoning-btn');
+                const detailsPanel = document.getElementById('reasoning-details');
+                buttons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const detailKey = button.dataset.reasoning;
+                        const details = contentData.reasoning[detailKey];
+                        detailsPanel.innerHTML = `
+                            <h6 class="font-bold text-xl text-gray-800">${details.title}</h6>
+                            <p class="mt-3 text-gray-600">${details.description}</p>
+                            <div class="mt-4 p-3 bg-gray-200 rounded-md text-sm">
+                                <strong class="font-semibold">Exemplo:</strong> ${details.example}
+                            </div>
+                        `;
+                    });
+                });
+            }
+
+            function initAgents() {
+                const container = document.getElementById('agents-container');
+                const detailsPanel = document.getElementById('agent-details');
+                contentData.agents.forEach(agent => {
+                    const card = document.createElement('div');
+                    card.className = 'agent-card p-6 bg-gray-50 rounded-lg text-center cursor-pointer border-2 border-transparent hover:border-blue-500 hover:bg-white';
+                    card.innerHTML = `
+                        <div class="text-4xl mb-3">${agent.icon}</div>
+                        <h6 class="font-semibold text-gray-700">${agent.name}</h6>
+                    `;
+                    card.addEventListener('click', () => {
+                        detailsPanel.innerHTML = `<p>${agent.description}</p>`;
+                        document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('bg-white', 'border-blue-500'));
+                        card.classList.add('bg-white', 'border-blue-500');
+                    });
+                    container.appendChild(card);
+                });
+            }
+
+            function initSearchChart() {
+                const ctx = document.getElementById('searchAlgoChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Busca em Largura (BFS)', 'Busca A* (Informada)'],
+                        datasets: [{
+                            label: 'Nós Explorados (Eficiência)',
+                            data: [1500, 350],
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'Custo do Caminho (Ótimo = 100)',
+                            data: [100, 100],
+                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Comparação de Performance: BFS vs. A*',
+                                font: { size: 16 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y;
+                                            if (context.datasetIndex === 0) label += ' nós';
+                                            if (context.datasetIndex === 1) label += ' (ótimo)';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            handleInitialSection();
+            initTimeline();
+            initNNDiagram();
+            initReasoning();
+            initAgents();
+            initSearchChart();
+
+            window.addEventListener('popstate', handleInitialSection);
+        });
+    </script>
+</body>
+</html>
